@@ -107,6 +107,20 @@ enum class WidgetTheme(
         accentColor = R.color.theme_orange_accent,
         currentTextColor = R.color.theme_orange_current_text,
         countdownColor = R.color.theme_orange_countdown
+    ),
+    GLASS(
+        key = "glass",
+        titleRes = R.string.theme_glass,
+        rootBackground = R.drawable.widget_bg_glass,
+        rowBackground = R.drawable.widget_row_glass,
+        currentRowBackground = R.drawable.widget_row_current_glass,
+        iconBackground = R.drawable.widget_icon_bg_glass,
+        refreshIcon = R.drawable.ic_refresh_light,
+        textColor = R.color.theme_glass_text,
+        mutedColor = R.color.theme_glass_muted,
+        accentColor = R.color.theme_glass_accent,
+        currentTextColor = R.color.theme_glass_current_text,
+        countdownColor = R.color.theme_glass_countdown
     );
 
     companion object {

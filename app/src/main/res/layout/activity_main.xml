@@ -144,6 +144,15 @@
                 android:contentDescription="@string/theme_orange"
                 android:gravity="center"
                 app:buttonTint="@color/theme_orange_accent" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/themeGlass"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:contentDescription="@string/theme_glass"
+                android:gravity="center"
+                app:buttonTint="@color/theme_glass_accent" />
         </RadioGroup>
 
         <TextView

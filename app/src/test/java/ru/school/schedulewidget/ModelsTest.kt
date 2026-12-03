@@ -84,4 +84,34 @@ class ModelsTest {
         val lesson = lesson(date, "08:30", "09:15").copy(marks = listOf(5, 4))
         assertEquals(4, lesson.latestMark)
     }
+
+    @Test
+    fun `time until lesson in minutes`() {
+        val math = lesson(date, "10:00", "10:45")
+        assertEquals("25 мин", formatTimeUntil(date.atTime(9, 35), math))
+    }
+
+    @Test
+    fun `time until lesson in hours and minutes`() {
+        val math = lesson(date, "10:00", "10:45")
+        assertEquals("1 ч 10 мин", formatTimeUntil(date.atTime(8, 50), math))
+        assertEquals("2 ч", formatTimeUntil(date.atTime(8, 0), math))
+    }
+
+    @Test
+    fun `time until lesson on next day`() {
+        val tomorrowMath = lesson(date.plusDays(1), "09:00", "09:45")
+        assertEquals("13 ч", formatTimeUntil(date.atTime(20, 0), tomorrowMath))
+        assertEquals(
+            "1 д 3 ч",
+            formatTimeUntil(date.atTime(6, 0), lesson(date.plusDays(1), "09:00", "09:45"))
+        )
+    }
+
+    @Test
+    fun `current and finished lessons`() {
+        val math = lesson(date, "10:00", "10:45")
+        assertEquals("сейчас", formatTimeUntil(date.atTime(10, 15), math))
+        assertEquals("—", formatTimeUntil(date.atTime(10, 45), math))
+    }
 }

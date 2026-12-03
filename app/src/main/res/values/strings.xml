@@ -10,6 +10,7 @@
     <string name="theme_green">Зелёная</string>
     <string name="theme_purple">Фиолетовая</string>
     <string name="theme_orange">Оранжевая</string>
+    <string name="theme_glass">Стекло</string>
     <string name="theme_saved">Цвет виджета: %1$s</string>
 
     <string name="title">Расписание в виджете</string>
@@ -60,13 +61,11 @@
     <string name="widget_lesson_now">Сейчас: %1$s</string>
     <string name="widget_lessons_over">Уроки закончились</string>
     <string name="widget_lesson_count">Уроков: %1$d</string>
-    <string name="widget_updated">Обновлено %1$s</string>
-    <string name="widget_never_updated">Ещё не обновлялось</string>
     <string name="widget_sync_error">Не удалось обновить: %1$s</string>
     <string name="widget_refresh">Обновить расписание</string>
     <string name="widget_prev_page">Предыдущие уроки</string>
     <string name="widget_next_page">Следующие уроки</string>
+    <string name="widget_prev_glyph" translatable="false">‹</string>
+    <string name="widget_next_glyph" translatable="false">›</string>
     <string name="widget_refreshing">Обновление…</string>
-    <string name="widget_countdown_to_lesson">до урока %1$s</string>
-    <string name="widget_countdown_to_end">до конца %1$s</string>
 </resources>

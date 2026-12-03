@@ -19,6 +19,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -26,11 +27,13 @@
                 android:id="@+id/widget_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text="@string/widget_today"
                 android:textColor="@color/theme_dark_text"
-                android:textSize="15sp" />
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/widget_subtitle"
@@ -51,7 +54,7 @@
             android:contentDescription="@string/widget_prev_page"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:text="‹"
+            android:text="@string/widget_prev_glyph"
             android:textColor="@color/theme_dark_accent"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -64,7 +67,7 @@
             android:contentDescription="@string/widget_next_page"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:text="›"
+            android:text="@string/widget_next_glyph"
             android:textColor="@color/theme_dark_accent"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -95,17 +98,33 @@
             android:background="@drawable/widget_row_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/row1Number"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/widget_number_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/theme_dark_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/row1Time"
                 android:layout_width="62dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="@color/theme_dark_muted"
                 android:textSize="11sp" />
 
@@ -115,6 +134,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/theme_dark_text"
@@ -149,17 +169,33 @@
             android:background="@drawable/widget_row_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/row2Number"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/widget_number_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/theme_dark_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/row2Time"
                 android:layout_width="62dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="@color/theme_dark_muted"
                 android:textSize="11sp" />
 
@@ -169,6 +205,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/theme_dark_text"
@@ -203,17 +240,33 @@
             android:background="@drawable/widget_row_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/row3Number"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/widget_number_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/theme_dark_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/row3Time"
                 android:layout_width="62dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="@color/theme_dark_muted"
                 android:textSize="11sp" />
 
@@ -223,6 +276,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/theme_dark_text"
@@ -257,17 +311,33 @@
             android:background="@drawable/widget_row_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/row4Number"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/widget_number_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/theme_dark_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/row4Time"
                 android:layout_width="62dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="@color/theme_dark_muted"
                 android:textSize="11sp" />
 
@@ -277,6 +347,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/theme_dark_text"
@@ -311,17 +382,33 @@
             android:background="@drawable/widget_row_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/row5Number"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/widget_number_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/theme_dark_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/row5Time"
                 android:layout_width="62dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="@color/theme_dark_muted"
                 android:textSize="11sp" />
 
@@ -331,6 +418,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/theme_dark_text"
@@ -365,17 +453,33 @@
             android:background="@drawable/widget_row_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/row6Number"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/widget_number_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/theme_dark_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/row6Time"
                 android:layout_width="62dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="@color/theme_dark_muted"
                 android:textSize="11sp" />
 
@@ -385,6 +489,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/theme_dark_text"
@@ -419,17 +524,33 @@
             android:background="@drawable/widget_row_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="6dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/row7Number"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/widget_number_bg"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/theme_dark_text"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/row7Time"
                 android:layout_width="62dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
+                android:maxLines="1"
                 android:textColor="@color/theme_dark_muted"
                 android:textSize="11sp" />
 
@@ -439,6 +560,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textColor="@color/theme_dark_text"

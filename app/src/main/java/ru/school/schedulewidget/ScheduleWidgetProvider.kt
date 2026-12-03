@@ -97,12 +97,16 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
         private const val EXTRA_WIDGET_ID = "widget_id"
         private const val EXTRA_PAGE_DELTA = "page_delta"
-        private const val DEFAULT_ROWS = 2
+        private const val DEFAULT_ROWS = 3
         private val EVENING_SWITCH = LocalTime.of(19, 0)
 
         private val ROW_IDS = intArrayOf(
             R.id.row1, R.id.row2, R.id.row3, R.id.row4,
             R.id.row5, R.id.row6, R.id.row7
+        )
+        private val NUMBER_IDS = intArrayOf(
+            R.id.row1Number, R.id.row2Number, R.id.row3Number, R.id.row4Number,
+            R.id.row5Number, R.id.row6Number, R.id.row7Number
         )
         private val TIME_IDS = intArrayOf(
             R.id.row1Time, R.id.row2Time, R.id.row3Time, R.id.row4Time,
@@ -118,7 +122,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         )
 
         private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
-        private val DATE_FORMAT = DateTimeFormatter.ofPattern("d MMMM", Locale("ru"))
+        private val DATE_FORMAT = DateTimeFormatter.ofPattern("d MMM", Locale("ru"))
         private val DAY_FORMAT = DateTimeFormatter.ofPattern("EEEE", Locale("ru"))
 
         fun updateAll(context: Context) {
@@ -308,6 +312,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             if (isCurrent) theme.currentRowBackground else theme.rowBackground
                         )
                         views.setTextViewText(
+                            NUMBER_IDS[index],
+                            (lesson.number.takeIf { it > 0 }
+                                ?: (startIndex + index + 1)).toString()
+                        )
+                        views.setTextViewText(
                             TIME_IDS[index],
                             formatTimeUntil(now, lesson)
                         )
@@ -316,17 +325,18 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             lesson.subject.ifBlank { "Урок" }
                         )
                         val timeColor = when {
-                            isCurrent -> theme.countdownColor
+                            isCurrent -> theme.currentTextColor
                             lesson.date.atTime(lesson.start).isAfter(now) ->
                                 theme.countdownColor
                             else -> theme.mutedColor
                         }
-                        val subjectColor =
+                        val textColor =
                             if (isCurrent) theme.currentTextColor else theme.textColor
                         views.setTextColor(TIME_IDS[index], color(context, timeColor))
+                        views.setTextColor(NUMBER_IDS[index], color(context, textColor))
                         views.setTextColor(
                             SUBJECT_IDS[index],
-                            color(context, subjectColor)
+                            color(context, textColor)
                         )
                         bindMarks(context, views, MARK_IDS[index], lesson.marks)
                     }
@@ -433,11 +443,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             }
             return when {
                 height <= 0 -> DEFAULT_ROWS
-                height < 130 -> 2
-                height < 160 -> 3
-                height < 200 -> 4
-                height < 225 -> 5
-                height < 250 -> 6
+                height < 108 -> 2
+                height < 129 -> 3
+                height < 150 -> 4
+                height < 171 -> 5
+                height < 192 -> 6
                 else -> 7
             }
         }

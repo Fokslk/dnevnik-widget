@@ -110,6 +110,20 @@ class ScheduleStore(context: Context) {
         prefs.edit().putString(KEY_THEME, theme.key).apply()
     }
 
+    /**
+     * One-time upgrade to the translucent "glass" style for users who kept the
+     * old default dark theme. Explicitly chosen colour themes are preserved.
+     */
+    fun migrateThemeIfNeeded() {
+        if (prefs.getBoolean(KEY_THEME_MIGRATED, false)) return
+        val current = prefs.getString(KEY_THEME, null)
+        val editor = prefs.edit().putBoolean(KEY_THEME_MIGRATED, true)
+        if (current == null || current == WidgetTheme.DARK.key) {
+            editor.putString(KEY_THEME, WidgetTheme.GLASS.key)
+        }
+        editor.apply()
+    }
+
     fun loadWidgetPage(widgetId: Int): Int =
         prefs.getInt("$KEY_WIDGET_PAGE$widgetId", 0)
 
@@ -252,6 +266,7 @@ class ScheduleStore(context: Context) {
         private const val KEY_THEME = "widget_theme"
         private const val KEY_WIDGET_PAGE = "widget_page_"
         private const val KEY_WIDGET_PAGE_DAY = "widget_page_day_"
+        private const val KEY_THEME_MIGRATED = "theme_migrated_v14"
         private const val KEY_ERROR = "last_error"
         private const val KEY_REFRESHING = "refreshing"
         private const val KEY_REFRESHING_AT = "refreshing_at"

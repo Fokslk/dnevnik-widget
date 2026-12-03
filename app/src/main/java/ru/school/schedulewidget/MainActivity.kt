@@ -147,7 +147,8 @@ class MainActivity : AppCompatActivity() {
             R.id.themeBlue to WidgetTheme.BLUE,
             R.id.themeGreen to WidgetTheme.GREEN,
             R.id.themePurple to WidgetTheme.PURPLE,
-            R.id.themeOrange to WidgetTheme.ORANGE
+            R.id.themeOrange to WidgetTheme.ORANGE,
+            R.id.themeGlass to WidgetTheme.GLASS
         )
         val current = store.loadTheme()
         val checkedId = ids.entries.firstOrNull { it.value == current }?.key
@@ -384,8 +385,10 @@ class MainActivity : AppCompatActivity() {
                 if (day.lessons.isEmpty()) {
                     builder.append("  Уроков нет\n")
                 } else {
-                    day.lessons.forEach { lesson ->
+                    day.lessons.forEachIndexed { index, lesson ->
                         builder.append("  ")
+                            .append(lesson.number.takeIf { it > 0 } ?: (index + 1))
+                            .append(". ")
                             .append(lesson.start.format(DateTimeFormatter.ofPattern("HH:mm")))
                             .append("  ")
                             .append(lesson.subject)
