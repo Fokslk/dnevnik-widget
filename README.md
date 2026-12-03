@@ -69,7 +69,7 @@
 2. Пользователь входит через ЕСИА; сайт перенаправляет на `irtech://...?pincode=...`.
 3. Одноразовый `pincode` меняется на `access_token` и `refresh_token` на `https://identity.ir-tech.ru/connect/token`.
 4. Расписание загружается через `GET /api/mobile/classmeetings?studentIds=...&startDate=...&endDate=...` с заголовком `Authorization: Bearer ...`.
-5. Оценки за уроки подгружаются через `GET /api/mobile/assignments?studentId=...&classmeetingId=...` и группируются по уроку.
+5. Оценки за уроки подгружаются через `GET /api/mobile/assignments?studentId=...&assignmentId=...`; оценка берётся из поля `result` и группируется по уроку.
 6. Когда `access_token` истекает, приложение обновляет его по `refresh_token` без участия пользователя.
 
 Сервер входа выдаёт новый `refresh_token` при каждом обновлении и аннулирует старый. Поэтому приложение:
