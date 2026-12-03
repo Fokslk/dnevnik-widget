@@ -80,16 +80,16 @@
     <color name="theme_orange_icon_bg">#3B1D0C</color>
     <color name="theme_orange_countdown">#86EFAC</color>
 
-    <!-- Glass theme (translucent, shows the wallpaper through) -->
-    <color name="theme_glass_bg">#CC0B0F14</color>
-    <color name="theme_glass_bg_end">#99080B10</color>
-    <color name="theme_glass_row">#26FFFFFF</color>
-    <color name="theme_glass_row_end">#14FFFFFF</color>
-    <color name="theme_glass_current">#402563EB</color>
-    <color name="theme_glass_current_end">#261D4ED8</color>
-    <color name="theme_glass_text">#F8FAFC</color>
-    <color name="theme_glass_muted">#CBD5E1</color>
-    <color name="theme_glass_accent">#7DD3FC</color>
+    <!-- Glass theme: neutral translucent grey, shows the wallpaper through -->
+    <color name="theme_glass_bg">#BF2B2B2F</color>
+    <color name="theme_glass_bg_end">#99242428</color>
+    <color name="theme_glass_row">#1FFFFFFF</color>
+    <color name="theme_glass_row_end">#0FFFFFFF</color>
+    <color name="theme_glass_current">#3DFFFFFF</color>
+    <color name="theme_glass_current_end">#1FFFFFFF</color>
+    <color name="theme_glass_text">#F7F7F8</color>
+    <color name="theme_glass_muted">#C4C8CF</color>
+    <color name="theme_glass_accent">#E5E7EB</color>
     <color name="theme_glass_current_text">#FFFFFF</color>
     <color name="theme_glass_stroke">#33FFFFFF</color>
     <color name="theme_glass_icon_bg">#26FFFFFF</color>

@@ -85,6 +85,16 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             }
 
             AlarmScheduler.ACTION_TICK -> {
+                val store = ScheduleStore(context)
+                // WorkManager can be delayed by Doze or aggressive battery
+                // saving. A rare network sync from the widget alarm keeps the
+                // refresh token alive and the schedule reasonably fresh.
+                if (store.hasSession() &&
+                    !store.isRefreshing() &&
+                    System.currentTimeMillis() - store.lastSyncAttempt() > STALE_SYNC_MS
+                ) {
+                    SyncWorker.enqueueNow(context)
+                }
                 updateAll(context)
                 AlarmScheduler.schedule(context)
             }
@@ -98,6 +108,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         private const val EXTRA_WIDGET_ID = "widget_id"
         private const val EXTRA_PAGE_DELTA = "page_delta"
         private const val DEFAULT_ROWS = 3
+        private const val STALE_SYNC_MS = 6 * 60 * 60 * 1000L
         private val EVENING_SWITCH = LocalTime.of(19, 0)
 
         private val ROW_IDS = intArrayOf(

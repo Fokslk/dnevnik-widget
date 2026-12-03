@@ -1,5 +1,6 @@
 package ru.school.schedulewidget
 
+import android.annotation.SuppressLint
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,7 +15,7 @@ data class DiaryConfig(
     val password: String
 )
 
-class ScheduleStore(context: Context) {
+class ScheduleStore(context: Context) : MobileSessionStore {
     private val prefs = context.applicationContext
         .getSharedPreferences("schedule_store", Context.MODE_PRIVATE)
 
@@ -44,7 +45,7 @@ class ScheduleStore(context: Context) {
             .apply()
     }
 
-    fun loadMobileSession(): MobileSession? {
+    override fun loadMobileSession(): MobileSession? {
         val host = prefs.getString(KEY_MOBILE_HOST, null)
             ?.takeIf { it.isNotBlank() } ?: return null
         val access = prefs.getString(KEY_MOBILE_ACCESS, null)
@@ -65,16 +66,29 @@ class ScheduleStore(context: Context) {
         )
     }
 
-    fun saveMobileSession(session: MobileSession) {
-        clearPasswordConfig()
+    /**
+     * Persists the mobile session and removes the password login atomically.
+     *
+     * `commit()` is intentional: the identity server rotates refresh tokens,
+     * so the new token must reach the disk before the process can die.
+     * Otherwise the old token is already invalid on the server and the user
+     * is forced to sign in through Gosuslugi again.
+     */
+    @SuppressLint("ApplySharedPref")
+    override fun saveMobileSession(session: MobileSession) {
         prefs.edit()
+            .remove(KEY_HOST)
+            .remove(KEY_SCHOOL_ID)
+            .remove(KEY_SCHOOL_NAME)
+            .remove(KEY_LOGIN)
+            .remove(KEY_PASSWORD)
             .putString(KEY_MOBILE_HOST, session.host)
             .putString(KEY_MOBILE_ACCESS, SecretBox.encrypt(session.accessToken))
             .putString(KEY_MOBILE_REFRESH, SecretBox.encrypt(session.refreshToken))
             .putLong(KEY_MOBILE_EXPIRES_AT, session.expiresAt)
             .putLong(KEY_MOBILE_STUDENT_ID, session.studentId)
             .putString(KEY_MOBILE_STUDENT_NAME, session.studentName)
-            .apply()
+            .commit()
     }
 
     fun clearMobileSession() {
@@ -171,6 +185,15 @@ class ScheduleStore(context: Context) {
         val started = prefs.getLong(KEY_REFRESHING_AT, 0L)
         return System.currentTimeMillis() - started < 3 * 60 * 1000L
     }
+
+    /** Last time a network sync actually started, used by the widget alarm. */
+    fun markSyncAttempt() {
+        prefs.edit()
+            .putLong(KEY_LAST_SYNC_ATTEMPT, System.currentTimeMillis())
+            .apply()
+    }
+
+    fun lastSyncAttempt(): Long = prefs.getLong(KEY_LAST_SYNC_ATTEMPT, 0L)
 
     private fun snapshotToJson(snapshot: ScheduleSnapshot): JSONObject {
         val root = JSONObject()
@@ -270,5 +293,6 @@ class ScheduleStore(context: Context) {
         private const val KEY_ERROR = "last_error"
         private const val KEY_REFRESHING = "refreshing"
         private const val KEY_REFRESHING_AT = "refreshing_at"
+        private const val KEY_LAST_SYNC_ATTEMPT = "last_sync_attempt"
     }
 }

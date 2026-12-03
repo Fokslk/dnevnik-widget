@@ -30,6 +30,11 @@ class MobileUnauthorizedException : NetSchoolException(
     "Сессия истекла. Войдите через Госуслуги снова."
 )
 
+/** The refresh token itself was rejected; only a new Gosuslugi login helps. */
+class MobileSessionExpiredException : NetSchoolException(
+    "Сессия истекла. Войдите через Госуслуги снова."
+)
+
 /**
  * Client for the official mobile API of "Сетевой город. Образование".
  *
@@ -38,13 +43,10 @@ class MobileUnauthorizedException : NetSchoolException(
  * redirects to `irtech://...?pincode=...`, and that one-time code is exchanged
  * for access/refresh tokens on the IRTech identity server.
  */
-class MobileDiaryClient {
-
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .callTimeout(60, TimeUnit.SECONDS)
-        .build()
+class MobileDiaryClient(
+    private val tokenUrl: String = TOKEN_URL,
+    private val httpClient: OkHttpClient = defaultHttpClient()
+) : MobileTokenRefresher {
 
     suspend fun exchangePincode(pincode: Int): MobileTokens = withContext(Dispatchers.IO) {
         tokenRequest(
@@ -70,18 +72,13 @@ class MobileDiaryClient {
         )
     }
 
-    suspend fun ensureFresh(session: MobileSession): MobileSession {
-        if (session.expiresAt - System.currentTimeMillis() > FRESH_MARGIN_MS) {
-            return session
-        }
-        return refreshSession(session)
-    }
-
-    suspend fun refreshSession(session: MobileSession): MobileSession {
+    override suspend fun refreshSession(session: MobileSession): MobileSession {
         val tokens = refresh(session.refreshToken)
         return session.copy(
             accessToken = tokens.accessToken,
-            refreshToken = tokens.refreshToken,
+            // Some IdentityServer configurations do not rotate the token and
+            // omit it from the response; keep the existing one in that case.
+            refreshToken = tokens.refreshToken.ifBlank { session.refreshToken },
             expiresAt = System.currentTimeMillis() + tokens.expiresInSeconds * 1000L
         )
     }
@@ -216,12 +213,12 @@ class MobileDiaryClient {
 
     private fun tokenRequest(form: FormBody, isRefresh: Boolean): MobileTokens {
         val request = Request.Builder()
-            .url(TOKEN_URL)
+            .url(tokenUrl)
             .post(form)
             .header("Accept", "application/json")
             .build()
 
-        client.newCall(request).execute().use { response ->
+        httpClient.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             val json = runCatching {
                 JSONTokener(body).nextValue() as? JSONObject
@@ -230,13 +227,13 @@ class MobileDiaryClient {
             if (!response.isSuccessful) {
                 val error = json?.optString("error").orEmpty()
                 if (error == "invalid_grant") {
-                    throw NetSchoolException(
-                        if (isRefresh) {
-                            "Сессия истекла. Войдите через Госуслуги снова."
-                        } else {
+                    throw if (isRefresh) {
+                        MobileSessionExpiredException()
+                    } else {
+                        NetSchoolException(
                             "Код входа устарел. Войдите через Госуслуги ещё раз."
-                        }
-                    )
+                        )
+                    }
                 }
                 val description = json?.optString("error_description").orEmpty()
                 throw NetSchoolException(
@@ -248,7 +245,7 @@ class MobileDiaryClient {
 
             val access = json?.optString("access_token").orEmpty()
             val refresh = json?.optString("refresh_token").orEmpty()
-            if (access.isBlank() || refresh.isBlank()) {
+            if (access.isBlank() || (!isRefresh && refresh.isBlank())) {
                 throw NetSchoolException("Сервер входа вернул неожиданный ответ")
             }
             return MobileTokens(
@@ -268,7 +265,7 @@ class MobileDiaryClient {
             .header("Accept", "application/json")
             .build()
 
-        client.newCall(request).execute().use { response ->
+        httpClient.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (response.code == 401) throw MobileUnauthorizedException()
             if (!response.isSuccessful) {
@@ -293,7 +290,12 @@ class MobileDiaryClient {
         private const val CLIENT_ID = "parent-mobile"
         private const val CLIENT_SECRET = "04064338-13df-4747-8dea-69849f9ecdf0"
         private const val TOKEN_URL = "https://identity.ir-tech.ru/connect/token"
-        private const val FRESH_MARGIN_MS = 5 * 60 * 1000L
+
+        private fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(60, TimeUnit.SECONDS)
+            .build()
     }
 }
 

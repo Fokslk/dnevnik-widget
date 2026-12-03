@@ -16,7 +16,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import ru.school.schedulewidget.databinding.ActivityGosuslugiBinding
 import kotlin.coroutines.resume
@@ -140,7 +142,13 @@ class GosuslugiLoginActivity : AppCompatActivity() {
                     studentId = chosen.id,
                     studentName = chosen.name
                 )
-                store.saveMobileSession(session)
+                withContext(Dispatchers.IO) {
+                    store.saveMobileSession(session)
+                }
+                // Keep the site and ESIA cookies on disk. If the mobile token
+                // ever expires for good, the next sign-in can reuse them and
+                // often completes without asking for the Gosuslugi password.
+                CookieManager.getInstance().flush()
                 store.saveError(null)
                 store.setRefreshing(true)
                 ScheduleWidgetProvider.updateAll(this@GosuslugiLoginActivity)
@@ -200,6 +208,11 @@ class GosuslugiLoginActivity : AppCompatActivity() {
             .setNegativeButton(R.string.close) { _, _ -> finish() }
             .setCancelable(false)
             .show()
+    }
+
+    override fun onPause() {
+        CookieManager.getInstance().flush()
+        super.onPause()
     }
 
     override fun onDestroy() {

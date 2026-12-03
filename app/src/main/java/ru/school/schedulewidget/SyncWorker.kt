@@ -23,6 +23,7 @@ class SyncWorker(
         val config = if (mobile == null) store.loadConfig() else null
         if (mobile == null && config == null) return Result.failure()
 
+        store.markSyncAttempt()
         store.setRefreshing(true)
         ScheduleWidgetProvider.updateAll(applicationContext)
         return try {
@@ -64,27 +65,26 @@ class SyncWorker(
         stored: MobileSession
     ): LoginResult {
         val client = MobileDiaryClient()
-        var session = client.ensureFresh(stored)
-        store.saveMobileSession(session)
+        val refresher = MobileSessionRefresher(client, store)
+        var session = refresher.ensureFresh(stored)
 
         return try {
-            client.fetchSchedule(
-                host = session.host,
-                accessToken = session.accessToken,
-                studentId = session.studentId,
-                studentName = session.studentName
-            )
+            fetchSchedule(client, session)
         } catch (e: MobileUnauthorizedException) {
-            session = client.refreshSession(session)
-            store.saveMobileSession(session)
-            client.fetchSchedule(
-                host = session.host,
-                accessToken = session.accessToken,
-                studentId = session.studentId,
-                studentName = session.studentName
-            )
+            session = refresher.refreshAfterUnauthorized(session)
+            fetchSchedule(client, session)
         }
     }
+
+    private suspend fun fetchSchedule(
+        client: MobileDiaryClient,
+        session: MobileSession
+    ): LoginResult = client.fetchSchedule(
+        host = session.host,
+        accessToken = session.accessToken,
+        studentId = session.studentId,
+        studentName = session.studentName
+    )
 
     companion object {
         private const val PERIODIC_WORK = "schedule_periodic_sync"
@@ -100,7 +100,10 @@ class SyncWorker(
                 .build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 PERIODIC_WORK,
-                ExistingPeriodicWorkPolicy.UPDATE,
+                // KEEP preserves the existing 30-minute schedule. UPDATE would
+                // restart the countdown on every app launch, so a frequently
+                // opened app could postpone sync (and token refresh) forever.
+                ExistingPeriodicWorkPolicy.KEEP,
                 request
             )
         }

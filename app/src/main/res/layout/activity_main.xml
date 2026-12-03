@@ -152,7 +152,7 @@
                 android:layout_weight="1"
                 android:contentDescription="@string/theme_glass"
                 android:gravity="center"
-                app:buttonTint="@color/theme_glass_accent" />
+                app:buttonTint="@color/muted" />
         </RadioGroup>
 
         <TextView
