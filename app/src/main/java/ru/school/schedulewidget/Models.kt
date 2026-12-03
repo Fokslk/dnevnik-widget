@@ -13,6 +13,7 @@ data class Lesson(
     val subject: String,
     val room: String,
     val classmeetingId: Long = 0L,
+    val assignmentIds: List<Long> = emptyList(),
     val marks: List<Int> = emptyList()
 ) {
     fun isActive(at: LocalTime): Boolean = !at.isBefore(start) && at.isBefore(end)

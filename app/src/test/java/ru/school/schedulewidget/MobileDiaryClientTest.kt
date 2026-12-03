@@ -1,5 +1,9 @@
 package ru.school.schedulewidget
 
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -205,4 +209,116 @@ class MobileDiaryClientTest {
         assertNull(parseMark("нет"))
         assertNull(parseMark(0))
     }
+
+    @Test
+    fun `parses assignment ids from classmeeting`() {
+        val array = JSONArray(
+            """
+            [
+              {
+                "day": "2026-12-02T00:00:00",
+                "startTime": "2026-12-02T08:30:00",
+                "endTime": "2026-12-02T09:15:00",
+                "assignmentId": [10, 11],
+                "subjectName": "Алгебра",
+                "roomName": "4"
+              },
+              {
+                "day": "2026-12-02T00:00:00",
+                "startTime": "2026-12-02T09:25:00",
+                "endTime": "2026-12-02T10:10:00",
+                "assignmentId": 20,
+                "subjectName": "История",
+                "roomName": "7"
+              }
+            ]
+            """.trimIndent()
+        )
+
+        val lessons = parseClassmeetings(array).single().lessons
+        assertEquals(listOf(10L, 11L), lessons[0].assignmentIds)
+        assertEquals(listOf(20L), lessons[1].assignmentIds)
+    }
+
+    @Test
+    fun `parses mobile assignment results`() {
+        val assignments = JSONArray(
+            """
+            [
+              {"classmeetingId": 111, "assignmentId": 10, "result": 5.0},
+              {"classmeetingId": 111, "assignmentId": 11, "result": "4"},
+              {"classmeetingId": 222, "assignmentId": 12, "result": null},
+              {"classmeetingId": 333, "assignmentId": 13, "result": 3}
+            ]
+            """.trimIndent()
+        )
+
+        val marks = parseAssignmentMarks(assignments)
+
+        assertEquals(listOf(5, 4), marks[111L])
+        assertNull(marks[222L])
+        assertEquals(listOf(3), marks[333L])
+    }
+
+    @Test
+    fun `fetchSchedule requests assignments by assignment id and attaches marks`() =
+        runBlocking {
+            val today = LocalDate.now()
+            val day = "${today}T00:00:00"
+            MockWebServer().use { server ->
+                server.enqueue(
+                    MockResponse().setBody(
+                        """
+                        [
+                          {
+                            "day": "$day",
+                            "startTime": "${today}T08:30:00",
+                            "endTime": "${today}T09:15:00",
+                            "classmeetingId": 111,
+                            "assignmentId": [10, 11],
+                            "scheduleTimeNumber": 1,
+                            "subjectName": "Алгебра",
+                            "roomName": "4"
+                          }
+                        ]
+                        """.trimIndent()
+                    )
+                )
+                server.enqueue(MockResponse().setBody("[]"))
+                server.enqueue(
+                    MockResponse().setBody(
+                        """
+                        [
+                          {"classmeetingId": 111, "assignmentId": 10, "result": 5.0},
+                          {"classmeetingId": 111, "assignmentId": 11, "result": 4}
+                        ]
+                        """.trimIndent()
+                    )
+                )
+                server.start()
+
+                val host = server.url("/").toString().removeSuffix("/")
+                val result = MobileDiaryClient(httpClient = OkHttpClient())
+                    .fetchSchedule(host, "TOKEN", 42L, "Ученик")
+
+                val lesson = result.days.single().lessons.single()
+                assertEquals(listOf(5, 4), lesson.marks)
+
+                server.takeRequest()
+                server.takeRequest()
+                val assignmentsRequest = server.takeRequest()
+                assertEquals(
+                    "/api/mobile/assignments",
+                    assignmentsRequest.requestUrl?.encodedPath
+                )
+                assertEquals(
+                    listOf("10", "11"),
+                    assignmentsRequest.requestUrl?.queryParameterValues("assignmentId")
+                )
+                assertEquals(
+                    "42",
+                    assignmentsRequest.requestUrl?.queryParameter("studentId")
+                )
+            }
+        }
 }

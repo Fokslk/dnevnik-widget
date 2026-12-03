@@ -165,16 +165,17 @@ class MobileDiaryClient(
             .take(2)
         if (targets.isEmpty()) return days
 
+        val assignmentIds = targets
+            .flatMap { day -> day.lessons }
+            .flatMap { lesson -> lesson.assignmentIds }
+            .distinct()
+        if (assignmentIds.isEmpty()) return days
+
         val marksByLesson = mutableMapOf<Long, List<Int>>()
-        targets.forEach { day ->
-            val ids = day.lessons
-                .map { it.classmeetingId }
-                .filter { it > 0L }
-                .distinct()
-            if (ids.isEmpty()) return@forEach
+        assignmentIds.chunked(ASSIGNMENTS_BATCH).forEach { batch ->
             try {
                 marksByLesson.putAll(
-                    fetchAssignmentMarks(host, accessToken, studentId, ids)
+                    fetchAssignmentMarks(host, accessToken, studentId, batch)
                 )
             } catch (e: MobileUnauthorizedException) {
                 throw e
@@ -199,14 +200,14 @@ class MobileDiaryClient(
         host: String,
         accessToken: String,
         studentId: Long,
-        classmeetingIds: List<Long>
+        assignmentIds: List<Long>
     ): Map<Long, List<Int>> {
         val builder = "$host/api/mobile/assignments".toHttpUrlOrNull()
             ?.newBuilder()
             ?.addQueryParameter("studentId", studentId.toString())
             ?: return emptyMap()
-        classmeetingIds.forEach { id ->
-            builder.addQueryParameter("classmeetingId", id.toString())
+        assignmentIds.forEach { id ->
+            builder.addQueryParameter("assignmentId", id.toString())
         }
         return parseAssignmentMarks(getJson(builder.build().toString(), accessToken))
     }
@@ -290,6 +291,7 @@ class MobileDiaryClient(
         private const val CLIENT_ID = "parent-mobile"
         private const val CLIENT_SECRET = "04064338-13df-4747-8dea-69849f9ecdf0"
         private const val TOKEN_URL = "https://identity.ir-tech.ru/connect/token"
+        private const val ASSIGNMENTS_BATCH = 50
 
         private fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
@@ -315,6 +317,13 @@ internal fun parseClassmeetings(array: JSONArray): List<DaySchedule> {
         val subject = item.stringOrNull("subjectName") ?: "Урок"
         val room = item.stringOrNull("roomName").orEmpty()
         val classmeetingId = item.optLong("classmeetingId", 0L)
+        val assignmentIds = item.optJSONArray("assignmentId")?.let { ids ->
+            (0 until ids.length()).mapNotNull { index ->
+                ids.optLong(index, 0L).takeIf { it > 0L }
+            }
+        } ?: listOfNotNull(
+            item.optLong("assignmentId", 0L).takeIf { it > 0L }
+        )
         // scheduleTimeNumber is the lesson's place in the school timetable.
         // order only follows the returned list and shifts down when an earlier
         // lesson is absent, so it must not define the displayed lesson number.
@@ -331,7 +340,8 @@ internal fun parseClassmeetings(array: JSONArray): List<DaySchedule> {
                 number = number,
                 subject = subject,
                 room = room,
-                classmeetingId = classmeetingId
+                classmeetingId = classmeetingId,
+                assignmentIds = assignmentIds
             )
         )
     }
@@ -352,11 +362,15 @@ internal fun parseAssignmentMarks(value: Any): Map<Long, List<Int>> {
     val result = linkedMapOf<Long, MutableList<Int>>()
     for (i in 0 until array.length()) {
         val item = array.optJSONObject(i) ?: continue
-        val lessonId = item.optLong("classMeetingId", 0L)
+        val lessonId = item.optLong("classmeetingId", 0L)
             .takeIf { it > 0L }
-            ?: item.optLong("classmeetingId", 0L)
+            ?: item.optLong("classMeetingId", 0L)
         if (lessonId <= 0L) continue
-        val mark = parseMark(item.opt("mark")) ?: continue
+        // The mobile API stores the grade in "result"; older web responses
+        // use a nested "mark" object, which is kept as a fallback.
+        val mark = parseMark(item.opt("result"))
+            ?: parseMark(item.opt("mark"))
+            ?: continue
         result.getOrPut(lessonId) { mutableListOf() }.add(mark)
     }
     return result
