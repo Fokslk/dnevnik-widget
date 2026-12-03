@@ -75,7 +75,7 @@ class MobileDiaryClientTest {
     }
 
     @Test
-    fun `lesson number falls back to order in the day`() {
+    fun `lesson number falls back to order when schedule time number is missing`() {
         val array = JSONArray(
             """
             [
@@ -100,6 +100,60 @@ class MobileDiaryClientTest {
         val lessons = parseClassmeetings(array).single().lessons
         assertEquals(1, lessons[0].number)
         assertEquals(2, lessons[1].number)
+    }
+
+    @Test
+    fun `lesson number uses schedule time number when the first lesson is missing`() {
+        val array = JSONArray(
+            """
+            [
+              {
+                "day": "2026-12-02T00:00:00",
+                "startTime": "2026-12-02T09:25:00",
+                "endTime": "2026-12-02T10:10:00",
+                "order": 1,
+                "scheduleTimeNumber": 2,
+                "subjectName": "Русский язык",
+                "roomName": "7"
+              },
+              {
+                "day": "2026-12-02T00:00:00",
+                "startTime": "2026-12-02T10:25:00",
+                "endTime": "2026-12-02T11:10:00",
+                "order": 2,
+                "scheduleTimeNumber": 3,
+                "subjectName": "История",
+                "roomName": "9"
+              }
+            ]
+            """.trimIndent()
+        )
+
+        val lessons = parseClassmeetings(array).single().lessons
+        assertEquals(2, lessons[0].number)
+        assertEquals(3, lessons[1].number)
+    }
+
+    @Test
+    fun `lesson number falls back to order when schedule time number is zero`() {
+        val array = JSONArray(
+            """
+            [
+              {
+                "day": "2026-12-02T00:00:00",
+                "startTime": "2026-12-02T09:25:00",
+                "endTime": "2026-12-02T10:10:00",
+                "order": 2,
+                "scheduleTimeNumber": 0,
+                "subjectName": "Русский язык",
+                "roomName": "7"
+              }
+            ]
+            """.trimIndent()
+        )
+
+        val lesson = parseClassmeetings(array).single().lessons.single()
+        assertEquals(2, lesson.number)
     }
 
     @Test

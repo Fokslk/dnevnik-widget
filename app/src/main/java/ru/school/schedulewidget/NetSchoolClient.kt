@@ -215,7 +215,10 @@ class NetSchoolClient {
                 val room = lessonJson.stringOrNull("room")
                     ?: lessonJson.stringOrNull("cabinet")
                     ?: ""
-                val number = lessonJson.optInt("number", j + 1)
+                val number = lessonJson.optInt("number", 0).takeIf { it > 0 }
+                    ?: lessonJson.optInt("scheduleTimeNumber", 0)
+                        .takeIf { it > 0 }
+                    ?: (j + 1)
                 val classmeetingId = lessonJson.optLong("classmeetingId", 0L)
                 val marks = parseLessonMarks(lessonJson)
                 lessons.add(

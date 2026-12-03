@@ -315,9 +315,12 @@ internal fun parseClassmeetings(array: JSONArray): List<DaySchedule> {
         val subject = item.stringOrNull("subjectName") ?: "Урок"
         val room = item.stringOrNull("roomName").orEmpty()
         val classmeetingId = item.optLong("classmeetingId", 0L)
-        val number = item.optInt("order", 0)
+        // scheduleTimeNumber is the lesson's place in the school timetable.
+        // order only follows the returned list and shifts down when an earlier
+        // lesson is absent, so it must not define the displayed lesson number.
+        val number = item.optInt("scheduleTimeNumber", 0)
             .takeIf { it > 0 }
-            ?: item.optInt("scheduleTimeNumber", 0).takeIf { it > 0 }
+            ?: item.optInt("order", 0).takeIf { it > 0 }
             ?: ((byDay[date]?.size ?: 0) + 1)
 
         byDay.getOrPut(date) { mutableListOf() }.add(

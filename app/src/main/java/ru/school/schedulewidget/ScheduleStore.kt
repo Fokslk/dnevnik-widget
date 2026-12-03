@@ -247,7 +247,8 @@ class ScheduleStore(context: Context) : MobileSessionStore {
                         date = date,
                         start = start,
                         end = end,
-                        number = lessonJson.optInt("number", j + 1),
+                        number = lessonJson.optInt("number", 0)
+                            .takeIf { it > 0 } ?: (j + 1),
                         subject = lessonJson.optString("subject").ifBlank { "Урок" },
                         room = lessonJson.optString("room"),
                         classmeetingId = lessonJson.optLong("classmeetingId", 0L),
