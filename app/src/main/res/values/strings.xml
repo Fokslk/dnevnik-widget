@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Дневник: расписание</string>
+    <string name="widget_description">Расписание уроков из «Сетевого города» на сегодня и ближайшие дни</string>
+
+    <string name="widget_theme_title">Цвет виджета</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_blue">Синяя</string>
+    <string name="theme_green">Зелёная</string>
+    <string name="theme_purple">Фиолетовая</string>
+    <string name="theme_orange">Оранжевая</string>
+    <string name="theme_saved">Цвет виджета: %1$s</string>
+
+    <string name="title">Расписание в виджете</string>
+    <string name="subtitle">Подключите «Сетевой город. Образование» через Госуслуги — виджет будет показывать уроки на сегодня и текущий урок.</string>
+
+    <string name="host_hint">Адрес сайта</string>
+    <string name="host_helper">Например: https://sgo1.edu71.ru</string>
+    <string name="login_gosuslugi">Войти через Госуслуги</string>
+    <string name="gosuslugi_hint">Откроется сайт дневника. Войдите как обычно — приложение запомнит сессию и будет обновлять расписание само. Пароль от Госуслуг приложению не передаётся.</string>
+    <string name="refresh_now">Обновить расписание</string>
+    <string name="login_password_toggle">Вход по логину и паролю (если включён в регионе)</string>
+    <string name="login_password_hide">Скрыть вход по логину и паролю</string>
+    <string name="connected_as">Подключено: %1$s</string>
+
+    <string name="gosuslugi_login_title">Вход через Госуслуги</string>
+    <string name="gosuslugi_exchanging">Входим в дневник…</string>
+    <string name="gosuslugi_error">Не удалось войти: %1$s</string>
+    <string name="gosuslugi_retry">Повторить</string>
+    <string name="choose_student">Выберите ученика</string>
+    <string name="close">Закрыть</string>
+    <string name="school_hint">Школа</string>
+    <string name="login_hint">Логин</string>
+    <string name="password_hint">Пароль</string>
+    <string name="find_school">Найти</string>
+    <string name="save_and_sync">Сохранить и обновить</string>
+
+    <string name="status_not_configured">Укажите адрес сайта и войдите через Госуслуги.</string>
+    <string name="fill_host">Укажите адрес сайта дневника.</string>
+    <string name="status_syncing">Подключаемся к дневнику…</string>
+    <string name="status_ok">Готово. Расписание обновлено.</string>
+    <string name="status_error">Ошибка: %1$s</string>
+
+    <string name="privacy_note">Пароль и токены доступа хранятся только на этом телефоне в зашифрованном виде. Пароль от Госуслуг вводится на сайте и приложению не передаётся.</string>
+    <string name="preview_placeholder">Расписание появится здесь после подключения.</string>
+    <string name="widget_how_to">Как добавить виджет: долгое нажатие на свободном месте рабочего стола → «Виджеты» → «Дневник: расписание».</string>
+    <string name="school_search_title">Выберите школу</string>
+    <string name="school_search_none">Школы не найдены. Проверьте адрес сайта и название.</string>
+    <string name="school_search_error">Не удалось получить список школ: %1$s</string>
+    <string name="fill_fields">Заполните адрес сайта, школу, логин и пароль.</string>
+
+    <string name="widget_empty_title">Нет данных</string>
+    <string name="widget_empty_text">Откройте приложение и подключите дневник.</string>
+    <string name="widget_no_data">Нажмите ↻, чтобы загрузить расписание.</string>
+    <string name="widget_no_lessons">Уроков нет</string>
+    <string name="widget_today">Сегодня</string>
+    <string name="widget_tomorrow">Завтра</string>
+    <string name="widget_next_lesson">Следующий: %1$s, %2$s</string>
+    <string name="widget_lesson_now">Сейчас: %1$s</string>
+    <string name="widget_lessons_over">Уроки закончились</string>
+    <string name="widget_lesson_count">Уроков: %1$d</string>
+    <string name="widget_updated">Обновлено %1$s</string>
+    <string name="widget_never_updated">Ещё не обновлялось</string>
+    <string name="widget_sync_error">Не удалось обновить: %1$s</string>
+    <string name="widget_refresh">Обновить расписание</string>
+    <string name="widget_countdown_to_lesson">до урока %1$s</string>
+    <string name="widget_countdown_to_end">до конца %1$s</string>
+</resources>

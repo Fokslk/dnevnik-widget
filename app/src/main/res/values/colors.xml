@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#2F6FED</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="secondary">#0F766E</color>
+    <color name="background">#F6F8FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#111827</color>
+    <color name="muted">#64748B</color>
+
+    <!-- Dark theme (default) -->
+    <color name="theme_dark_bg">#0F172A</color>
+    <color name="theme_dark_row">#172033</color>
+    <color name="theme_dark_current">#1D4ED8</color>
+    <color name="theme_dark_text">#F8FAFC</color>
+    <color name="theme_dark_muted">#94A3B8</color>
+    <color name="theme_dark_accent">#7DD3FC</color>
+    <color name="theme_dark_current_text">#FFFFFF</color>
+    <color name="theme_dark_stroke">#1E293B</color>
+    <color name="theme_dark_icon_bg">#1E293B</color>
+
+    <!-- Light theme -->
+    <color name="theme_light_bg">#FFFFFF</color>
+    <color name="theme_light_row">#F1F5F9</color>
+    <color name="theme_light_current">#DBEAFE</color>
+    <color name="theme_light_text">#0F172A</color>
+    <color name="theme_light_muted">#64748B</color>
+    <color name="theme_light_accent">#2563EB</color>
+    <color name="theme_light_current_text">#1E3A8A</color>
+    <color name="theme_light_stroke">#E2E8F0</color>
+    <color name="theme_light_icon_bg">#E2E8F0</color>
+
+    <!-- Blue theme -->
+    <color name="theme_blue_bg">#0B1E3A</color>
+    <color name="theme_blue_row">#12305A</color>
+    <color name="theme_blue_current">#1D4ED8</color>
+    <color name="theme_blue_text">#EFF6FF</color>
+    <color name="theme_blue_muted">#93C5FD</color>
+    <color name="theme_blue_accent">#60A5FA</color>
+    <color name="theme_blue_current_text">#FFFFFF</color>
+    <color name="theme_blue_stroke">#1E3A8A</color>
+    <color name="theme_blue_icon_bg">#12305A</color>
+
+    <!-- Green theme -->
+    <color name="theme_green_bg">#052E2B</color>
+    <color name="theme_green_row">#0B3B36</color>
+    <color name="theme_green_current">#0F766E</color>
+    <color name="theme_green_text">#ECFDF5</color>
+    <color name="theme_green_muted">#6EE7B7</color>
+    <color name="theme_green_accent">#34D399</color>
+    <color name="theme_green_current_text">#FFFFFF</color>
+    <color name="theme_green_stroke">#115E59</color>
+    <color name="theme_green_icon_bg">#0B3B36</color>
+
+    <!-- Purple theme -->
+    <color name="theme_purple_bg">#1E1B4B</color>
+    <color name="theme_purple_row">#2E2A5E</color>
+    <color name="theme_purple_current">#6D28D9</color>
+    <color name="theme_purple_text">#F5F3FF</color>
+    <color name="theme_purple_muted">#C4B5FD</color>
+    <color name="theme_purple_accent">#A78BFA</color>
+    <color name="theme_purple_current_text">#FFFFFF</color>
+    <color name="theme_purple_stroke">#4C1D95</color>
+    <color name="theme_purple_icon_bg">#2E2A5E</color>
+
+    <!-- Orange theme -->
+    <color name="theme_orange_bg">#2A1206</color>
+    <color name="theme_orange_row">#3B1D0C</color>
+    <color name="theme_orange_current">#C2410C</color>
+    <color name="theme_orange_text">#FFF7ED</color>
+    <color name="theme_orange_muted">#FDBA74</color>
+    <color name="theme_orange_accent">#FB923C</color>
+    <color name="theme_orange_current_text">#FFFFFF</color>
+    <color name="theme_orange_stroke">#7C2D12</color>
+    <color name="theme_orange_icon_bg">#3B1D0C</color>
+
+    <!-- Grade badges -->
+    <color name="mark_5">#15803D</color>
+    <color name="mark_4">#2563EB</color>
+    <color name="mark_3">#B45309</color>
+    <color name="mark_2">#DC2626</color>
+    <color name="mark_1">#991B1B</color>
+
+    <color name="ic_launcher_background">#1D4ED8</color>
+</resources>

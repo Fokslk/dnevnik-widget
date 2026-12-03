@@ -1,0 +1,12 @@
+package ru.school.schedulewidget
+
+import android.app.Application
+
+class App : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SyncWorker.schedulePeriodic(this)
+        AlarmScheduler.schedule(this)
+        ScheduleWidgetProvider.updateAll(this)
+    }
+}
