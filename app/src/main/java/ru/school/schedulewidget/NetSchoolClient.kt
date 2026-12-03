@@ -32,10 +32,14 @@ data class School(
 
 data class LoginResult(
     val studentName: String,
-    val days: List<DaySchedule>
+    val days: List<DaySchedule>,
+    val schoolId: Long? = null
 )
 
 open class NetSchoolException(message: String) : Exception(message)
+
+/** The server could not match the selected school to its database. */
+class NetSchoolDatabaseException(message: String) : NetSchoolException(message)
 
 /**
  * Client for the undocumented NetSchool web API used by
@@ -61,6 +65,7 @@ class NetSchoolClient {
             val searchUrl = "$base/webapi/schools/search".toHttpUrlOrNull()
                 ?.newBuilder()
                 ?.addQueryParameter("name", query.trim())
+                ?.addQueryParameter("withAddress", "true")
                 ?.build()
                 ?.toString()
                 ?: "$base/webapi/schools/search"
@@ -86,7 +91,9 @@ class NetSchoolClient {
                         id = id,
                         shortName = shortName,
                         name = fullName,
-                        address = item.stringOrNull("addressString") ?: ""
+                        address = item.stringOrNull("addressString")
+                            ?: item.stringOrNull("address")
+                            ?: ""
                     )
                 )
             }
@@ -97,10 +104,12 @@ class NetSchoolClient {
         host: String,
         schoolId: Long,
         login: String,
-        password: String
+        password: String,
+        schoolName: String? = null
     ): LoginResult = withContext(Dispatchers.IO) {
         val base = normalizeHost(host)
-        val at = login(base, schoolId, login, password)
+        val auth = loginWithRecovery(base, schoolId, login, password, schoolName)
+        val at = auth.token
 
         val init = getJson("$base/webapi/student/diary/init", at) as? JSONObject
             ?: throw NetSchoolException("Дневник вернул неожиданный ответ")
@@ -141,7 +150,58 @@ class NetSchoolClient {
                 if (index == 0) throw e
             }
         }
-        LoginResult(studentName, days.values.sortedBy { it.date })
+        LoginResult(studentName, days.values.sortedBy { it.date }, auth.schoolId)
+    }
+
+    private data class AuthResult(val token: String, val schoolId: Long)
+
+    /**
+     * Logs in with the saved school id. If the portal reports a database
+     * error, the school record may have been re-created with a new id, so
+     * the school is looked up by name and the login is repeated once.
+     */
+    private suspend fun loginWithRecovery(
+        base: String,
+        schoolId: Long,
+        login: String,
+        password: String,
+        schoolName: String?
+    ): AuthResult {
+        try {
+            return AuthResult(login(base, schoolId, login, password), schoolId)
+        } catch (first: NetSchoolDatabaseException) {
+            val resolved = resolveSchoolId(base, schoolName, schoolId)
+            if (resolved != null && resolved != schoolId) {
+                return AuthResult(login(base, resolved, login, password), resolved)
+            }
+            throw first
+        }
+    }
+
+    private suspend fun resolveSchoolId(
+        base: String,
+        schoolName: String?,
+        currentId: Long
+    ): Long? {
+        val name = schoolName?.trim().orEmpty()
+        if (name.isBlank()) return null
+        return try {
+            val schools = searchSchools(base, name)
+            val exact = schools.filter { it.shortName.equals(name, ignoreCase = true) }
+            val matches = exact.ifEmpty {
+                schools.filter { it.name.equals(name, ignoreCase = true) }
+            }
+            when {
+                matches.size == 1 -> matches.single().id
+                matches.any { it.id == currentId } -> currentId
+                schools.size == 1 -> schools.single().id
+                else -> null
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
     }
 
     private fun login(
@@ -301,7 +361,7 @@ class NetSchoolClient {
         client.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
-                throw NetSchoolException(messageFor(response.code, body))
+                throw failureFor(response.code, body)
             }
             if (body.isBlank()) return JSONObject()
             return JSONTokener(body).nextValue()
@@ -314,20 +374,48 @@ class NetSchoolClient {
             val code = response.code
             val body = response.body?.string().orEmpty()
             response.close()
-            throw NetSchoolException(messageFor(code, body))
+            throw failureFor(code, body)
         }
         return response
     }
 
-    private fun messageFor(code: Int, body: String): String {
+    private fun failureFor(code: Int, body: String): NetSchoolException {
         val serverMessage = runCatching {
             val value = JSONTokener(body).nextValue()
             if (value is JSONObject) value.optString("message") else ""
         }.getOrDefault("")
-        return when (code) {
-            401, 403 -> "Неверный логин или пароль"
-            409 -> serverMessage.ifBlank { "Не удалось войти в дневник" }
-            else -> serverMessage.ifBlank { "Ошибка дневника (HTTP $code)" }
+        val low = serverMessage.lowercase(Locale.ROOT)
+        val databaseError = "базе данных" in low || "базы данных" in low ||
+            "database error" in low
+        val tooManyAttempts = "неудачные попытки" in low ||
+            "неудачных попыт" in low ||
+            "следующая попытка" in low ||
+            "не ранее" in low ||
+            "заблокир" in low ||
+            "captcha" in low
+        return when {
+            databaseError -> NetSchoolDatabaseException(
+                "Портал дневника сообщает об ошибке базы данных. " +
+                    "Это проблема на стороне портала, а не логина и пароля. " +
+                    "Попробуйте ещё раз через несколько минут или выберите школу " +
+                    "заново через «Найти». Если ошибка повторяется и на сайте " +
+                    "дневника, обратитесь к администратору школы."
+            )
+            tooManyAttempts -> NetSchoolException(
+                serverMessage.ifBlank {
+                    "Слишком много попыток входа. Подождите минуту и попробуйте снова."
+                }
+            )
+            code == 401 || code == 403 -> NetSchoolException("Неверный логин или пароль")
+            code == 409 -> NetSchoolException(
+                serverMessage.ifBlank { "Не удалось войти в дневник" }
+            )
+            code >= 500 -> NetSchoolException(
+                "Сервер дневника временно недоступен (HTTP $code). Попробуйте позже."
+            )
+            else -> NetSchoolException(
+                serverMessage.ifBlank { "Ошибка дневника (HTTP $code)" }
+            )
         }
     }
 

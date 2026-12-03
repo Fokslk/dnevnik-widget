@@ -282,9 +282,15 @@ class MainActivity : AppCompatActivity() {
                     host = config.host,
                     schoolId = config.schoolId,
                     login = config.login,
-                    password = config.password
+                    password = config.password,
+                    schoolName = config.schoolName
                 )
             }.onSuccess { result ->
+                val correctedId = result.schoolId
+                if (correctedId != null && correctedId != config.schoolId) {
+                    selectedSchoolId = correctedId
+                    runCatching { store.saveConfig(config.copy(schoolId = correctedId)) }
+                }
                 val snapshot = ScheduleSnapshot(
                     studentName = result.studentName,
                     days = result.days,

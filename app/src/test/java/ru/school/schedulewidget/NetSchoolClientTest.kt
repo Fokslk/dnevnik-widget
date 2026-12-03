@@ -134,12 +134,13 @@ class NetSchoolClientTest {
     }
 
     @Test
-    fun `searchSchools filters by name`() = runBlocking {        server.enqueue(MockResponse().setBody("{}"))
+    fun `searchSchools filters by name and reads the address`() = runBlocking {
+        server.enqueue(MockResponse().setBody("{}"))
         server.enqueue(
             MockResponse().setBody(
                 """[
-                    {"id":1,"shortName":"Школа №1","name":"МБОУ Школа №1","addressString":"ул. Ленина"},
-                    {"id":2,"shortName":"Лицей №2","name":"Лицей №2","addressString":"ул. Мира"}
+                    {"id":1,"shortName":"Школа №1","name":"МБОУ Школа №1","address":"ул. Ленина"},
+                    {"id":2,"shortName":"Лицей №2","name":"Лицей №2","address":"ул. Мира"}
                 ]"""
             )
         )
@@ -151,6 +152,102 @@ class NetSchoolClientTest {
         assertEquals(1, result.size)
         assertEquals(2L, result[0].id)
         assertEquals("Лицей №2", result[0].shortName)
+        assertEquals("ул. Мира", result[0].address)
+
+        server.takeRequest()
+        val search = server.takeRequest()
+        assertTrue(search.path?.contains("withAddress=true") == true)
+    }
+
+    @Test
+    fun `fetchSchedule finds the school again when its id is stale`() = runBlocking {
+        val monday = LocalDate.now()
+            .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val date = "$monday" + "T00:00:00"
+
+        server.enqueue(MockResponse().setBody("{}"))
+        server.enqueue(MockResponse().setBody("""{"salt":"salt-old"}"""))
+        server.enqueue(
+            MockResponse().setResponseCode(409).setBody(
+                """{"message":"Ошибка обращения к базе данных","details":"FK"}"""
+            )
+        )
+        server.enqueue(MockResponse().setBody("{}"))
+        server.enqueue(
+            MockResponse().setBody(
+                """[{"id":100,"shortName":"Школа №1","name":"МБОУ Школа №1","address":"ул. Ленина"}]"""
+            )
+        )
+        server.enqueue(MockResponse().setBody("{}"))
+        server.enqueue(MockResponse().setBody("""{"salt":"salt-new"}"""))
+        server.enqueue(MockResponse().setBody("""{"at":"token-2"}"""))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"students":[{"studentId":42,"nickName":"Иван"}],"currentStudentId":0}"""
+            )
+        )
+        server.enqueue(MockResponse().setBody("""{"id":7}"""))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"weekStart":"$monday","weekEnd":"$monday","weekDays":[
+                    {"date":"$date","lessons":[
+                        {"startTime":"08:30:00","subjectName":"Математика","number":1}
+                    ]}
+                ]}"""
+            )
+        )
+        server.enqueue(MockResponse().setBody("""{"weekDays":[]}"""))
+
+        val client = NetSchoolClient()
+        val host = server.url("/").toString().trimEnd('/')
+        val result = client.fetchSchedule(
+            host = host,
+            schoolId = 99,
+            login = "login",
+            password = "pass123",
+            schoolName = "Школа №1"
+        )
+
+        assertEquals(100L, result.schoolId)
+        assertEquals("Математика", result.days[0].lessons[0].subject)
+
+        server.takeRequest() // logindata
+        server.takeRequest() // auth/getdata
+        val staleLogin = server.takeRequest()
+        assertTrue(staleLogin.body.readUtf8().contains("scid=99"))
+        server.takeRequest() // logindata before school search
+        server.takeRequest() // schools/search
+        server.takeRequest() // logindata before the second login
+        server.takeRequest() // auth/getdata with the new id
+        val freshLogin = server.takeRequest()
+        assertTrue(freshLogin.body.readUtf8().contains("scid=100"))
+    }
+
+    @Test
+    fun `database error explains that the portal is at fault`() = runBlocking {
+        server.enqueue(MockResponse().setBody("{}"))
+        server.enqueue(MockResponse().setBody("""{"salt":"salt123"}"""))
+        server.enqueue(
+            MockResponse().setResponseCode(409).setBody(
+                """{"message":"Ошибка обращения к базе данных"}"""
+            )
+        )
+
+        val client = NetSchoolClient()
+        val host = server.url("/").toString().trimEnd('/')
+        val error = runCatching {
+            client.fetchSchedule(host, 99, "login", "pass123")
+        }.exceptionOrNull()
+
+        assertTrue("type=${error?.javaClass}", error is NetSchoolDatabaseException)
+        assertTrue(
+            "message=${error?.message}",
+            error?.message?.contains("базы данных") == true
+        )
+        assertTrue(
+            "message=${error?.message}",
+            error?.message?.contains("администратору школы") == true
+        )
     }
 
     private fun md5Hex(bytes: ByteArray): String =

@@ -31,12 +31,18 @@ class SyncWorker(
                 syncMobile(store, mobile)
             } else {
                 val cfg = config!!
-                NetSchoolClient().fetchSchedule(
+                val result = NetSchoolClient().fetchSchedule(
                     host = cfg.host,
                     schoolId = cfg.schoolId,
                     login = cfg.login,
-                    password = cfg.password
+                    password = cfg.password,
+                    schoolName = cfg.schoolName
                 )
+                val correctedId = result.schoolId
+                if (correctedId != null && correctedId != cfg.schoolId) {
+                    runCatching { store.saveConfig(cfg.copy(schoolId = correctedId)) }
+                }
+                result
             }
             store.saveSnapshot(
                 ScheduleSnapshot(
