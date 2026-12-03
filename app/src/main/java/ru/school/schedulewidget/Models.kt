@@ -1,5 +1,6 @@
 package ru.school.schedulewidget
 
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -72,5 +73,26 @@ data class ScheduleSnapshot(
         if (keepToday) return todaySchedule
         val from = if (todayHasLessons) today.plusDays(1) else today
         return nextSchoolDay(from) ?: todaySchedule
+    }
+}
+
+/**
+ * Compact "time until the lesson" label for a widget row:
+ * "25 мин", "1 ч 10 мин", "1 д 3 ч", "сейчас" or "—" for a finished lesson.
+ */
+internal fun formatTimeUntil(now: LocalDateTime, lesson: Lesson): String {
+    val start = lesson.date.atTime(lesson.start)
+    val end = lesson.date.atTime(lesson.end)
+    if (!now.isBefore(end)) return "—"
+    if (!now.isBefore(start)) return "сейчас"
+
+    val totalMinutes = Duration.between(now, start).toMinutes().coerceAtLeast(1L)
+    val days = totalMinutes / (24 * 60)
+    val hours = (totalMinutes % (24 * 60)) / 60
+    val minutes = totalMinutes % 60
+    return when {
+        days > 0 -> if (hours == 0L) "$days д" else "$days д $hours ч"
+        hours > 0 -> if (minutes == 0L) "$hours ч" else "$hours ч $minutes мин"
+        else -> "$totalMinutes мин"
     }
 }

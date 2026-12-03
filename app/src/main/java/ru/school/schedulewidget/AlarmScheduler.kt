@@ -7,14 +7,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
 object AlarmScheduler {
     private const val REQUEST_CODE = 4242
-    private const val DAY_MS = 24L * 60 * 60 * 1000
     private val EVENING_SWITCH = LocalTime.of(19, 0)
     const val ACTION_TICK = "ru.school.schedulewidget.ACTION_TICK"
 
@@ -73,24 +71,19 @@ object AlarmScheduler {
     }
 
     private fun nextTrigger(now: LocalDateTime, snapshot: ScheduleSnapshot?): Long {
-        var candidate = now.plusMinutes(15).withSecond(0).withNano(0)
-        val remainder = candidate.minute % 15
-        if (remainder != 0) candidate = candidate.plusMinutes((15 - remainder).toLong())
+        var candidate = now.plusMinutes(5).withSecond(0).withNano(0)
+        val remainder = candidate.minute % 5
+        if (remainder != 0) candidate = candidate.plusMinutes((5 - remainder).toLong())
 
         val today = now.toLocalDate()
         val display = snapshot?.displayDay(now)
-        val firstStart = display?.lessons?.firstOrNull()?.start
-        val longCountdown = if (display != null && firstStart != null) {
-            Duration.between(now, display.date.atTime(firstStart)).toMillis() >= DAY_MS
-        } else {
-            false
-        }
+        val futureDay = display != null && display.date.isAfter(today)
 
         if (candidate.toLocalTime().isBefore(LocalTime.of(7, 0))) {
             candidate = candidate.toLocalDate().atTime(7, 0)
         } else if (!candidate.toLocalTime().isBefore(LocalTime.of(20, 0))) {
-            candidate = if (longCountdown) {
-                // Keep the human-readable "через N дней" countdown fresh overnight.
+            candidate = if (futureDay) {
+                // Keep the per-row "time until" labels fresh while the next school day is shown.
                 now.plusHours(1).withMinute(0).withSecond(0).withNano(0)
             } else {
                 candidate.toLocalDate().plusDays(1).atTime(7, 0)

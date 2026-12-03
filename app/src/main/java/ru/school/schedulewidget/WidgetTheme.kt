@@ -16,13 +16,13 @@ enum class WidgetTheme(
     @DrawableRes val rootBackground: Int,
     @DrawableRes val rowBackground: Int,
     @DrawableRes val currentRowBackground: Int,
-    @DrawableRes val countdownBackground: Int,
     @DrawableRes val iconBackground: Int,
     @DrawableRes val refreshIcon: Int,
     @ColorRes val textColor: Int,
     @ColorRes val mutedColor: Int,
     @ColorRes val accentColor: Int,
-    @ColorRes val currentTextColor: Int
+    @ColorRes val currentTextColor: Int,
+    @ColorRes val countdownColor: Int
 ) {
     DARK(
         key = "dark",
@@ -30,13 +30,13 @@ enum class WidgetTheme(
         rootBackground = R.drawable.widget_bg_dark,
         rowBackground = R.drawable.widget_row_dark,
         currentRowBackground = R.drawable.widget_row_current_dark,
-        countdownBackground = R.drawable.widget_countdown_dark,
         iconBackground = R.drawable.widget_icon_bg_dark,
         refreshIcon = R.drawable.ic_refresh_light,
         textColor = R.color.theme_dark_text,
         mutedColor = R.color.theme_dark_muted,
         accentColor = R.color.theme_dark_accent,
-        currentTextColor = R.color.theme_dark_current_text
+        currentTextColor = R.color.theme_dark_current_text,
+        countdownColor = R.color.theme_dark_countdown
     ),
     LIGHT(
         key = "light",
@@ -44,13 +44,13 @@ enum class WidgetTheme(
         rootBackground = R.drawable.widget_bg_light,
         rowBackground = R.drawable.widget_row_light,
         currentRowBackground = R.drawable.widget_row_current_light,
-        countdownBackground = R.drawable.widget_countdown_light,
         iconBackground = R.drawable.widget_icon_bg_light,
         refreshIcon = R.drawable.ic_refresh_dark,
         textColor = R.color.theme_light_text,
         mutedColor = R.color.theme_light_muted,
         accentColor = R.color.theme_light_accent,
-        currentTextColor = R.color.theme_light_current_text
+        currentTextColor = R.color.theme_light_current_text,
+        countdownColor = R.color.theme_light_countdown
     ),
     BLUE(
         key = "blue",
@@ -58,13 +58,13 @@ enum class WidgetTheme(
         rootBackground = R.drawable.widget_bg_blue,
         rowBackground = R.drawable.widget_row_blue,
         currentRowBackground = R.drawable.widget_row_current_blue,
-        countdownBackground = R.drawable.widget_countdown_blue,
         iconBackground = R.drawable.widget_icon_bg_blue,
         refreshIcon = R.drawable.ic_refresh_light,
         textColor = R.color.theme_blue_text,
         mutedColor = R.color.theme_blue_muted,
         accentColor = R.color.theme_blue_accent,
-        currentTextColor = R.color.theme_blue_current_text
+        currentTextColor = R.color.theme_blue_current_text,
+        countdownColor = R.color.theme_blue_countdown
     ),
     GREEN(
         key = "green",
@@ -72,13 +72,13 @@ enum class WidgetTheme(
         rootBackground = R.drawable.widget_bg_green,
         rowBackground = R.drawable.widget_row_green,
         currentRowBackground = R.drawable.widget_row_current_green,
-        countdownBackground = R.drawable.widget_countdown_green,
         iconBackground = R.drawable.widget_icon_bg_green,
         refreshIcon = R.drawable.ic_refresh_light,
         textColor = R.color.theme_green_text,
         mutedColor = R.color.theme_green_muted,
         accentColor = R.color.theme_green_accent,
-        currentTextColor = R.color.theme_green_current_text
+        currentTextColor = R.color.theme_green_current_text,
+        countdownColor = R.color.theme_green_countdown
     ),
     PURPLE(
         key = "purple",
@@ -86,13 +86,13 @@ enum class WidgetTheme(
         rootBackground = R.drawable.widget_bg_purple,
         rowBackground = R.drawable.widget_row_purple,
         currentRowBackground = R.drawable.widget_row_current_purple,
-        countdownBackground = R.drawable.widget_countdown_purple,
         iconBackground = R.drawable.widget_icon_bg_purple,
         refreshIcon = R.drawable.ic_refresh_light,
         textColor = R.color.theme_purple_text,
         mutedColor = R.color.theme_purple_muted,
         accentColor = R.color.theme_purple_accent,
-        currentTextColor = R.color.theme_purple_current_text
+        currentTextColor = R.color.theme_purple_current_text,
+        countdownColor = R.color.theme_purple_countdown
     ),
     ORANGE(
         key = "orange",
@@ -100,13 +100,13 @@ enum class WidgetTheme(
         rootBackground = R.drawable.widget_bg_orange,
         rowBackground = R.drawable.widget_row_orange,
         currentRowBackground = R.drawable.widget_row_current_orange,
-        countdownBackground = R.drawable.widget_countdown_orange,
         iconBackground = R.drawable.widget_icon_bg_orange,
         refreshIcon = R.drawable.ic_refresh_light,
         textColor = R.color.theme_orange_text,
         mutedColor = R.color.theme_orange_muted,
         accentColor = R.color.theme_orange_accent,
-        currentTextColor = R.color.theme_orange_current_text
+        currentTextColor = R.color.theme_orange_current_text,
+        countdownColor = R.color.theme_orange_countdown
     );
 
     companion object {

@@ -6,17 +6,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
-import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -39,6 +35,12 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
         AlarmScheduler.cancel(context)
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        val store = ScheduleStore(context)
+        appWidgetIds.forEach { store.clearWidgetPage(it) }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -68,6 +70,20 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 }
             }
 
+            ACTION_PAGE -> {
+                val widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, -1)
+                if (widgetId < 0) return
+                val delta = intent.getIntExtra(EXTRA_PAGE_DELTA, 0)
+                val store = ScheduleStore(context)
+                val page = (store.loadWidgetPage(widgetId) + delta).coerceAtLeast(0)
+                store.saveWidgetPage(
+                    widgetId,
+                    page,
+                    store.loadWidgetPageDay(widgetId).orEmpty()
+                )
+                updateWidget(context, AppWidgetManager.getInstance(context), widgetId)
+            }
+
             AlarmScheduler.ACTION_TICK -> {
                 updateAll(context)
                 AlarmScheduler.schedule(context)
@@ -77,9 +93,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_REFRESH = "ru.school.schedulewidget.ACTION_REFRESH"
+        const val ACTION_PAGE = "ru.school.schedulewidget.ACTION_PAGE"
 
-        private const val DEFAULT_ROWS = 4
-        private const val DAY_MS = 24L * 60 * 60 * 1000
+        private const val EXTRA_WIDGET_ID = "widget_id"
+        private const val EXTRA_PAGE_DELTA = "page_delta"
+        private const val DEFAULT_ROWS = 2
         private val EVENING_SWITCH = LocalTime.of(19, 0)
 
         private val ROW_IDS = intArrayOf(
@@ -93,10 +111,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         private val SUBJECT_IDS = intArrayOf(
             R.id.row1Subject, R.id.row2Subject, R.id.row3Subject, R.id.row4Subject,
             R.id.row5Subject, R.id.row6Subject, R.id.row7Subject
-        )
-        private val ROOM_IDS = intArrayOf(
-            R.id.row1Room, R.id.row2Room, R.id.row3Room, R.id.row4Room,
-            R.id.row5Room, R.id.row6Room, R.id.row7Room
         )
         private val MARK_IDS = intArrayOf(
             R.id.row1Mark, R.id.row2Mark, R.id.row3Mark, R.id.row4Mark,
@@ -144,24 +158,22 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_refresh, refreshIntent)
+            views.setOnClickPendingIntent(
+                R.id.widget_prev,
+                pageIntent(context, widgetId, -1, 1)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_next,
+                pageIntent(context, widgetId, 1, 2)
+            )
 
             if (!configured) {
-                views.setTextViewText(R.id.widget_title, context.getString(R.string.app_name))
-                views.setTextViewText(
-                    R.id.widget_subtitle,
-                    context.getString(R.string.widget_empty_title)
-                )
-                views.setViewVisibility(R.id.widget_countdown, View.GONE)
-                views.setViewVisibility(R.id.widget_countdown_text, View.GONE)
-                views.setViewVisibility(R.id.widget_rows, View.GONE)
-                views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
-                views.setTextViewText(
-                    R.id.widget_empty,
-                    context.getString(R.string.widget_empty_text)
-                )
-                views.setTextViewText(
-                    R.id.widget_updated,
-                    context.getString(R.string.widget_never_updated)
+                showEmpty(
+                    context,
+                    views,
+                    title = context.getString(R.string.app_name),
+                    subtitle = context.getString(R.string.widget_empty_title),
+                    message = context.getString(R.string.widget_empty_text)
                 )
                 manager.updateAppWidget(widgetId, views)
                 return
@@ -172,22 +184,12 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val display = snapshot?.displayDay(now, EVENING_SWITCH)
 
             if (display == null) {
-                views.setTextViewText(R.id.widget_title, context.getString(R.string.app_name))
-                views.setTextViewText(
-                    R.id.widget_subtitle,
-                    context.getString(R.string.widget_no_lessons)
-                )
-                views.setViewVisibility(R.id.widget_countdown, View.GONE)
-                views.setViewVisibility(R.id.widget_countdown_text, View.GONE)
-                views.setViewVisibility(R.id.widget_rows, View.GONE)
-                views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
-                views.setTextViewText(
-                    R.id.widget_empty,
-                    context.getString(R.string.widget_no_data)
-                )
-                views.setTextViewText(
-                    R.id.widget_updated,
-                    formatUpdated(context, snapshot)
+                showEmpty(
+                    context,
+                    views,
+                    title = context.getString(R.string.app_name),
+                    subtitle = context.getString(R.string.widget_no_lessons),
+                    message = context.getString(R.string.widget_no_data)
                 )
                 manager.updateAppWidget(widgetId, views)
                 return
@@ -197,7 +199,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val nowTime = now.toLocalTime()
             val current = if (isToday) display.currentLesson(nowTime) else null
             val next = if (isToday) display.nextLesson(nowTime) else null
-            val first = display.lessons.firstOrNull()
+            val lessons = display.lessons
 
             val dayLabel = when (display.date) {
                 today -> context.getString(R.string.widget_today)
@@ -210,12 +212,43 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 "$dayLabel, ${display.date.format(DATE_FORMAT)}"
             )
 
-            val subtitle = when {
-                refreshing -> "Обновление…"
-                display.lessons.isEmpty() -> context.getString(R.string.widget_no_lessons)
+            val maxRows = resolveMaxRows(manager, widgetId)
+            val pageCount = if (lessons.isEmpty()) {
+                0
+            } else {
+                (lessons.size + maxRows - 1) / maxRows
+            }
+            val focusIndex = when {
+                current != null -> lessons.indexOf(current)
+                next != null -> lessons.indexOf(next)
+                lessons.isNotEmpty() -> lessons.lastIndex
+                else -> 0
+            }
+            val focusPage = if (pageCount > 0) {
+                (focusIndex.coerceAtLeast(0) / maxRows).coerceIn(0, pageCount - 1)
+            } else {
+                0
+            }
+            val storedDay = store.loadWidgetPageDay(widgetId)
+            var page = if (storedDay == display.date.toString()) {
+                store.loadWidgetPage(widgetId)
+            } else {
+                focusPage
+            }
+            page = if (pageCount > 0) page.coerceIn(0, pageCount - 1) else 0
+            store.saveWidgetPage(widgetId, page, display.date.toString())
+            val startIndex = page * maxRows
+
+            val baseSubtitle = when {
+                refreshing -> context.getString(R.string.widget_refreshing)
+                error != null -> context.getString(
+                    R.string.widget_sync_error,
+                    error.take(70)
+                )
+                lessons.isEmpty() -> context.getString(R.string.widget_no_lessons)
                 !isToday -> context.getString(
                     R.string.widget_lesson_count,
-                    display.lessons.size
+                    lessons.size
                 )
                 current != null -> context.getString(R.string.widget_lesson_now, current.subject)
                 next != null -> context.getString(
@@ -225,82 +258,45 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 )
                 else -> context.getString(R.string.widget_lessons_over)
             }
+            val subtitle = if (pageCount > 1 && !refreshing && error == null) {
+                "${page + 1}/$pageCount · $baseSubtitle"
+            } else {
+                baseSubtitle
+            }
             views.setTextViewText(R.id.widget_subtitle, subtitle)
 
-            val countdownTarget = when {
-                isToday && current != null -> display.date.atTime(current.end)
-                isToday && next != null -> display.date.atTime(next.start)
-                !isToday -> first?.let { display.date.atTime(it.start) }
-                else -> null
-            }
-            val remaining = countdownTarget?.let {
-                Duration.between(now, it).toMillis()
-            }
-            if (remaining != null && remaining > 0) {
-                if (remaining < DAY_MS) {
-                    views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                    views.setViewVisibility(R.id.widget_countdown_text, View.GONE)
-                    val format = if (isToday && current != null) {
-                        context.getString(R.string.widget_countdown_to_end, "%s")
-                    } else {
-                        context.getString(R.string.widget_countdown_to_lesson, "%s")
-                    }
-                    views.setChronometer(
-                        R.id.widget_countdown,
-                        SystemClock.elapsedRealtime() + remaining,
-                        format,
-                        true
-                    )
-                    views.setChronometerCountDown(R.id.widget_countdown, true)
-                } else {
-                    views.setViewVisibility(R.id.widget_countdown, View.GONE)
-                    views.setViewVisibility(R.id.widget_countdown_text, View.VISIBLE)
-                    views.setTextViewText(
-                        R.id.widget_countdown_text,
-                        context.getString(
-                            R.string.widget_countdown_to_lesson,
-                            formatDuration(remaining)
-                        )
-                    )
-                }
-            } else {
-                views.setViewVisibility(R.id.widget_countdown, View.GONE)
-                views.setViewVisibility(R.id.widget_countdown_text, View.GONE)
-            }
+            val hasPrev = pageCount > 1 && page > 0
+            val hasNext = pageCount > 1 && page < pageCount - 1
+            views.setViewVisibility(
+                R.id.widget_prev,
+                if (hasPrev) View.VISIBLE else View.GONE
+            )
+            views.setViewVisibility(
+                R.id.widget_next,
+                if (hasNext) View.VISIBLE else View.GONE
+            )
 
-            if (display.lessons.isEmpty()) {
+            if (lessons.isEmpty()) {
                 views.setViewVisibility(R.id.widget_rows, View.GONE)
                 views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
                 views.setTextViewText(
                     R.id.widget_empty,
-                    if (isToday) context.getString(R.string.widget_no_lessons)
-                    else "Расписание не опубликовано"
+                    if (isToday) {
+                        context.getString(R.string.widget_no_lessons)
+                    } else {
+                        "Расписание не опубликовано"
+                    }
                 )
             } else {
                 views.setViewVisibility(R.id.widget_rows, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_empty, View.GONE)
-
-                val maxRows = resolveMaxRows(manager, widgetId)
-                var startIndex = 0
-                if (isToday) {
-                    val focus = when {
-                        current != null -> display.lessons.indexOf(current)
-                        next != null -> display.lessons.indexOf(next)
-                        else -> -1
-                    }
-                    startIndex = if (focus >= 0) {
-                        focus
-                    } else {
-                        (display.lessons.size - maxRows).coerceAtLeast(0)
-                    }
-                }
 
                 ROW_IDS.indices.forEach { index ->
                     if (index >= maxRows) {
                         views.setViewVisibility(ROW_IDS[index], View.GONE)
                         return@forEach
                     }
-                    val lesson = display.lessons.getOrNull(startIndex + index)
+                    val lesson = lessons.getOrNull(startIndex + index)
                     if (lesson == null) {
                         views.setViewVisibility(ROW_IDS[index], View.GONE)
                     } else {
@@ -313,50 +309,63 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                         )
                         views.setTextViewText(
                             TIME_IDS[index],
-                            lesson.start.format(TIME_FORMAT)
+                            formatTimeUntil(now, lesson)
                         )
                         views.setTextViewText(
                             SUBJECT_IDS[index],
                             lesson.subject.ifBlank { "Урок" }
                         )
-                        views.setTextViewText(
-                            ROOM_IDS[index],
-                            lesson.room.ifBlank { "—" }
-                        )
-                        val timeColor = if (isCurrent) theme.accentColor else theme.mutedColor
+                        val timeColor = when {
+                            isCurrent -> theme.countdownColor
+                            lesson.date.atTime(lesson.start).isAfter(now) ->
+                                theme.countdownColor
+                            else -> theme.mutedColor
+                        }
                         val subjectColor =
                             if (isCurrent) theme.currentTextColor else theme.textColor
-                        val roomColor =
-                            if (isCurrent) theme.currentTextColor else theme.mutedColor
-                        views.setTextColor(
-                            TIME_IDS[index],
-                            color(context, timeColor)
-                        )
+                        views.setTextColor(TIME_IDS[index], color(context, timeColor))
                         views.setTextColor(
                             SUBJECT_IDS[index],
                             color(context, subjectColor)
-                        )
-                        views.setTextColor(
-                            ROOM_IDS[index],
-                            color(context, roomColor)
                         )
                         bindMarks(context, views, MARK_IDS[index], lesson.marks)
                     }
                 }
             }
 
-            val footer = when {
-                refreshing -> "Обновление…"
-                error != null -> context.getString(
-                    R.string.widget_sync_error,
-                    error.take(70)
-                )
-                else -> formatUpdated(context, snapshot)
-            }
-            views.setTextViewText(R.id.widget_updated, footer)
-
             manager.updateAppWidget(widgetId, views)
         }
+
+        private fun showEmpty(
+            context: Context,
+            views: RemoteViews,
+            title: String,
+            subtitle: String,
+            message: String
+        ) {
+            views.setTextViewText(R.id.widget_title, title)
+            views.setTextViewText(R.id.widget_subtitle, subtitle)
+            views.setTextViewText(R.id.widget_empty, message)
+            views.setViewVisibility(R.id.widget_rows, View.GONE)
+            views.setViewVisibility(R.id.widget_empty, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_prev, View.GONE)
+            views.setViewVisibility(R.id.widget_next, View.GONE)
+        }
+
+        private fun pageIntent(
+            context: Context,
+            widgetId: Int,
+            delta: Int,
+            requestOffset: Int
+        ): PendingIntent = PendingIntent.getBroadcast(
+            context,
+            widgetId * 10 + requestOffset,
+            Intent(context, ScheduleWidgetProvider::class.java)
+                .setAction(ACTION_PAGE)
+                .putExtra(EXTRA_WIDGET_ID, widgetId)
+                .putExtra(EXTRA_PAGE_DELTA, delta),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         private fun applyTheme(
             context: Context,
@@ -366,22 +375,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.widget_root, "setBackgroundResource", theme.rootBackground)
             views.setInt(R.id.widget_refresh, "setBackgroundResource", theme.iconBackground)
             views.setImageViewResource(R.id.widget_refresh, theme.refreshIcon)
-            views.setInt(
-                R.id.widget_countdown,
-                "setBackgroundResource",
-                theme.countdownBackground
-            )
-            views.setInt(
-                R.id.widget_countdown_text,
-                "setBackgroundResource",
-                theme.countdownBackground
-            )
             views.setTextColor(R.id.widget_title, color(context, theme.textColor))
             views.setTextColor(R.id.widget_subtitle, color(context, theme.mutedColor))
-            views.setTextColor(R.id.widget_countdown, color(context, theme.accentColor))
-            views.setTextColor(R.id.widget_countdown_text, color(context, theme.accentColor))
             views.setTextColor(R.id.widget_empty, color(context, theme.mutedColor))
-            views.setTextColor(R.id.widget_updated, color(context, theme.mutedColor))
+            views.setTextColor(R.id.widget_prev, color(context, theme.accentColor))
+            views.setTextColor(R.id.widget_next, color(context, theme.accentColor))
         }
 
         private fun bindMarks(
@@ -444,30 +442,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        private fun formatDuration(millis: Long): String {
-            val totalMinutes = (millis / 60_000L).coerceAtLeast(0L)
-            val days = totalMinutes / (24 * 60)
-            val hours = (totalMinutes % (24 * 60)) / 60
-            val minutes = totalMinutes % 60
-            return when {
-                days > 0 -> "$days д $hours ч"
-                hours > 0 -> "$hours ч $minutes мин"
-                else -> "$minutes мин"
-            }
-        }
-
         private fun color(context: Context, @ColorRes res: Int): Int =
             ContextCompat.getColor(context, res)
-
-        private fun formatUpdated(context: Context, snapshot: ScheduleSnapshot?): String {
-            if (snapshot == null) return context.getString(R.string.widget_never_updated)
-            val dateTime = Instant.ofEpochMilli(snapshot.syncedAt)
-                .atZone(ZoneId.systemDefault())
-            val pattern = if (dateTime.toLocalDate() == LocalDate.now()) "HH:mm" else "dd.MM HH:mm"
-            return context.getString(
-                R.string.widget_updated,
-                dateTime.format(DateTimeFormatter.ofPattern(pattern))
-            )
-        }
     }
 }

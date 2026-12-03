@@ -110,6 +110,26 @@ class ScheduleStore(context: Context) {
         prefs.edit().putString(KEY_THEME, theme.key).apply()
     }
 
+    fun loadWidgetPage(widgetId: Int): Int =
+        prefs.getInt("$KEY_WIDGET_PAGE$widgetId", 0)
+
+    fun loadWidgetPageDay(widgetId: Int): String? =
+        prefs.getString("$KEY_WIDGET_PAGE_DAY$widgetId", null)
+
+    fun saveWidgetPage(widgetId: Int, page: Int, day: String) {
+        prefs.edit()
+            .putInt("$KEY_WIDGET_PAGE$widgetId", page)
+            .putString("$KEY_WIDGET_PAGE_DAY$widgetId", day)
+            .apply()
+    }
+
+    fun clearWidgetPage(widgetId: Int) {
+        prefs.edit()
+            .remove("$KEY_WIDGET_PAGE$widgetId")
+            .remove("$KEY_WIDGET_PAGE_DAY$widgetId")
+            .apply()
+    }
+
     fun saveSnapshot(snapshot: ScheduleSnapshot) {
         prefs.edit().putString(KEY_SNAPSHOT, snapshotToJson(snapshot).toString()).apply()
     }
@@ -230,6 +250,8 @@ class ScheduleStore(context: Context) {
 
         private const val KEY_SNAPSHOT = "snapshot"
         private const val KEY_THEME = "widget_theme"
+        private const val KEY_WIDGET_PAGE = "widget_page_"
+        private const val KEY_WIDGET_PAGE_DAY = "widget_page_day_"
         private const val KEY_ERROR = "last_error"
         private const val KEY_REFRESHING = "refreshing"
         private const val KEY_REFRESHING_AT = "refreshing_at"
