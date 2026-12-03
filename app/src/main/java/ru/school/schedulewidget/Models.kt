@@ -77,16 +77,17 @@ data class ScheduleSnapshot(
 }
 
 /**
- * Compact "time until the lesson" label for a widget row:
- * "25 мин", "1 ч 10 мин", "1 д 3 ч", "сейчас" or "—" for a finished lesson.
+ * Compact countdown label for a widget row:
+ * "25 мин", "1 ч 10 мин", "1 д 3 ч" until the lesson starts,
+ * minutes remaining while the lesson is in progress, or "—" once it is over.
  */
 internal fun formatTimeUntil(now: LocalDateTime, lesson: Lesson): String {
     val start = lesson.date.atTime(lesson.start)
     val end = lesson.date.atTime(lesson.end)
     if (!now.isBefore(end)) return "—"
-    if (!now.isBefore(start)) return "сейчас"
 
-    val totalMinutes = Duration.between(now, start).toMinutes().coerceAtLeast(1L)
+    val target = if (now.isBefore(start)) start else end
+    val totalMinutes = Duration.between(now, target).toMinutes().coerceAtLeast(1L)
     val days = totalMinutes / (24 * 60)
     val hours = (totalMinutes % (24 * 60)) / 60
     val minutes = totalMinutes % 60

@@ -336,7 +336,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                             lesson.subject.ifBlank { "Урок" }
                         )
                         val timeColor = when {
-                            isCurrent -> theme.currentTextColor
+                            isCurrent -> theme.remainingColor
                             lesson.date.atTime(lesson.start).isAfter(now) ->
                                 theme.countdownColor
                             else -> theme.mutedColor

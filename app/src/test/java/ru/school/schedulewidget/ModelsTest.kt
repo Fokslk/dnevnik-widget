@@ -109,9 +109,14 @@ class ModelsTest {
     }
 
     @Test
-    fun `current and finished lessons`() {
+    fun `current lesson shows minutes until the end`() {
         val math = lesson(date, "10:00", "10:45")
-        assertEquals("сейчас", formatTimeUntil(date.atTime(10, 15), math))
+        assertEquals("30 мин", formatTimeUntil(date.atTime(10, 15), math))
+        assertEquals("1 мин", formatTimeUntil(date.atTime(10, 44, 30), math))
         assertEquals("—", formatTimeUntil(date.atTime(10, 45), math))
+        assertEquals(
+            "1 ч 30 мин",
+            formatTimeUntil(date.atTime(10, 0), lesson(date, "10:00", "11:30"))
+        )
     }
 }

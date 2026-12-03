@@ -22,6 +22,7 @@ enum class WidgetTheme(
     @ColorRes val mutedColor: Int,
     @ColorRes val accentColor: Int,
     @ColorRes val currentTextColor: Int,
+    @ColorRes val remainingColor: Int,
     @ColorRes val countdownColor: Int
 ) {
     DARK(
@@ -36,6 +37,7 @@ enum class WidgetTheme(
         mutedColor = R.color.theme_dark_muted,
         accentColor = R.color.theme_dark_accent,
         currentTextColor = R.color.theme_dark_current_text,
+        remainingColor = R.color.theme_dark_remaining,
         countdownColor = R.color.theme_dark_countdown
     ),
     LIGHT(
@@ -50,6 +52,7 @@ enum class WidgetTheme(
         mutedColor = R.color.theme_light_muted,
         accentColor = R.color.theme_light_accent,
         currentTextColor = R.color.theme_light_current_text,
+        remainingColor = R.color.theme_light_remaining,
         countdownColor = R.color.theme_light_countdown
     ),
     BLUE(
@@ -64,6 +67,7 @@ enum class WidgetTheme(
         mutedColor = R.color.theme_blue_muted,
         accentColor = R.color.theme_blue_accent,
         currentTextColor = R.color.theme_blue_current_text,
+        remainingColor = R.color.theme_blue_remaining,
         countdownColor = R.color.theme_blue_countdown
     ),
     GREEN(
@@ -78,6 +82,7 @@ enum class WidgetTheme(
         mutedColor = R.color.theme_green_muted,
         accentColor = R.color.theme_green_accent,
         currentTextColor = R.color.theme_green_current_text,
+        remainingColor = R.color.theme_green_remaining,
         countdownColor = R.color.theme_green_countdown
     ),
     PURPLE(
@@ -92,6 +97,7 @@ enum class WidgetTheme(
         mutedColor = R.color.theme_purple_muted,
         accentColor = R.color.theme_purple_accent,
         currentTextColor = R.color.theme_purple_current_text,
+        remainingColor = R.color.theme_purple_remaining,
         countdownColor = R.color.theme_purple_countdown
     ),
     ORANGE(
@@ -106,6 +112,7 @@ enum class WidgetTheme(
         mutedColor = R.color.theme_orange_muted,
         accentColor = R.color.theme_orange_accent,
         currentTextColor = R.color.theme_orange_current_text,
+        remainingColor = R.color.theme_orange_remaining,
         countdownColor = R.color.theme_orange_countdown
     ),
     GLASS(
@@ -120,6 +127,7 @@ enum class WidgetTheme(
         mutedColor = R.color.theme_glass_muted,
         accentColor = R.color.theme_glass_accent,
         currentTextColor = R.color.theme_glass_current_text,
+        remainingColor = R.color.theme_glass_remaining,
         countdownColor = R.color.theme_glass_countdown
     );
 
